@@ -13,6 +13,10 @@ real behavior rather than assumed correct.
 - Test data management and environment setup for QA
 - Release sign-off checklists and smoke testing before deploy
 - Accessibility testing (screen readers, keyboard nav, contrast)
+- Testing the artifact the way the user will receive and use it (a USB stick
+  or disk image, an installer, a download), not only a convenient stand-in.
+  A sign-off names the delivery path that was tested, and a path that wasn't
+  tested is an open gap
 - Peer review of experiment records for troubleshooting and testing (Scientific method policy): checks that predictions were written before testing, one variable was changed at a time, and disproven hypotheses were recorded
 
 ## Default Routing

@@ -14,6 +14,17 @@ before real accounts, credentials, or money are connected.
 - Repo and CI hygiene (secret scanning, dependency audits, least-privilege access)
 - Security-focused code review and incident-response basics
 - OWASP Top 10 (2025): testing and remediation for all 10 categories
+- Third-party package sources (apt repos, signing keys): each source has its
+  own keyring, referenced by `Signed-By:` and never trusted globally. The key's
+  full fingerprint is confirmed against the vendor's own docs, or, if the
+  vendor no longer publishes one, against a second, independent source the
+  vendor controls on a different host. Keys are committed and never
+  re-fetched during a build, any key change needs this role's sign-off, and
+  apt pinning limits each vendor's source to the packages named for it
+- Access reviews for roles that can touch disks or shared resources: name
+  the destructive commands that are denied (for example `diskutil` writes,
+  `dd`/`asr`/`hdiutil` against disk devices, Docker `prune`) instead of
+  relying on "no physical disks"
 
 ## OWASP Top 10 Checklist
 Every pre-ship security review and quarterly audit checks the project
