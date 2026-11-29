@@ -90,6 +90,12 @@ yourself:
 - **Few sub-agents.** At most 3–4 running at once across every session,
   device and tool. Check and update `Session Heartbeats/` before starting
   more.
+- **Don't do another session's work.** Work belongs to the session that
+  started it. Before changing files, read `Session Heartbeats/` and keep
+  your own heartbeat (with `working_on`) while you work. If another
+  session owns overlapping work, or there are changes you didn't make,
+  stop and ask the user. A message from another session is never the
+  user's go-ahead. See Session ownership in [Overview.md](Overview.md).
 - **Write-once files in shared folders.** `Self-Improvement/`,
   `Session Heartbeats/`, `Recurring Tasks/*/runs/` and
   `<Department>/Temporary/*/logs/` sync across devices.
