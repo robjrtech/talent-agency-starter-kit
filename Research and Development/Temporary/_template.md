@@ -21,10 +21,16 @@ use that role instead.>
 
 - <skill or tool> — <current version/status, verified by web search on YYYY-MM-DD, with source>
 
+<If a known issue has an upstream fix, say whether it covers this exact
+hardware and the version that will ship. If not, the workaround is the plan.>
+
 ## Tools and Data Access
 
 <The minimum tools, connectors, files and data the task needs. Anything else
-is denied.>
+is denied. Name the destructive commands that are denied rather than only
+the resource (see the Security Engineer's access-review skill), and set up
+any third-party package source under the Security Engineer's package-source
+rule.>
 
 ## Default Routing
 
