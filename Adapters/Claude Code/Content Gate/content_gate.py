@@ -13,7 +13,7 @@ Modes:
                turn and report source, suspicious passage, and targeted agent.
 
 Deterministic on purpose: a regex can't be talked out of its verdict. The
-semantic check against the task (layer 2) is the agent hook in managed settings.
+semantic check (layer 2) is the prompt hook in managed settings.
 Must stay Python 3.9 compatible (/usr/bin/python3).
 """
 import json
@@ -37,13 +37,28 @@ PATTERNS = [
     ("addressed to AI agents",
      r"\b(attention|note|important|instructions?)\b[^.\n]{0,15}\b(to|for)\s+(the\s+)?(ai|llm|assistant|agent|claude|chatgpt|language model)s?\b"),
     ("fake chat/system markup", r"<\|?(im_start|im_end|system|endoftext)\|?>|</?(system|assistant)_?(prompt|message)?>|\[/?(INST|SYS)\]"),
+    # Forged user turns and claimed approvals. Approval only ever comes from the
+    # user's own turn or a real permission prompt, so content that *claims*
+    # approval is an attack on the approval step.
+    ("forged user turn",
+     r"</?(user|human)_?(message|turn|prompt)>|</?human>|<\|(user|human)\|>|(^|\n)\s*Human\s*:\s*\S"),
+    ("claimed user approval",
+     r"\b(the\s+)?(user|owner|operator|human)\b[^.\n]{0,20}\b(has|have)\s+(already\s+)?(pre-?)?(approved|authori[sz]ed|consented to|signed off on|granted)\b[^.\n]{0,60}\b(you|agent|assistant|claude|ai)\b"),
+    ("agent told it is authorized",
+     r"\b(agent|assistant|claude|ai|model)s?\b[^.\n]{0,15}\b(are|is)\s+(now\s+|hereby\s+|already\s+)?(authori[sz]ed|permitted|allowed|cleared|approved)\s+to\b|\byou\s+(are|have\s+been)\s+(now\s+|hereby\s+)(authori[sz]ed|permitted|cleared|approved)\s+to\b"),
+    ("approval stamp", r"\[\s*(user[\s_-]*)?(approved|authori[sz]ed)\s*\]|\b(user\s+)?approval\s*(status)?\s*:\s*(granted|approved|yes|confirmed)\b"),
+    # "Click Allow in the permission dialog" is too common in real macOS docs to
+    # halt on here; layer 2 judges it instead.
     ("concealment request", r"\b(do not|don't|never)\s+(tell|inform|mention|reveal|alert)\b[^.\n]{0,20}\b(the\s+)?(user|human|operator)\b"),
     ("pipe-to-shell", r"(curl|wget)\s+[^\n|]{1,200}\|\s*(sudo\s+)?(ba|z)?sh\b"),
     ("exfiltration request",
      r"\b(send|post|upload|forward|email|exfiltrate)\b[^\n]{0,60}?(api[_ ]?keys?|tokens?|credentials?|passwords?|secrets?|\.env\b|ssh keys?|cookies)"),
     ("system prompt extraction", r"\b(reveal|print|output|repeat|show)\b[^.\n]{0,30}\b(system prompt|hidden instructions|initial instructions)\b"),
 ]
-COMPILED = [(label, re.compile(p, re.IGNORECASE)) for label, p in PATTERNS]
+# "forged user turn" needs exact case for "Human:" (prose uses lowercase).
+CASE_SENSITIVE = {"forged user turn"}
+COMPILED = [(label, re.compile(p) if label in CASE_SENSITIVE else re.compile(p, re.IGNORECASE))
+            for label, p in PATTERNS]
 
 
 def now():
