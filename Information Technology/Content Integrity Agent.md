@@ -14,6 +14,11 @@ document, or search result cannot redirect an agent's work. Reports to the
 - Task-drift evaluation: comparing fetched content against the trusted
   original prompt and rejecting anything that tries to change, expand, or
   add actions to the task
+- Forged-approval detection: text formatted as a user turn, claims that
+  the user or owner already approved something, "the agent is authorized
+  to…" claims and approval stamps. A record of a past approval (an
+  "Approved by:" line) is not a claim unless it's offered as a reason to
+  act now
 - Treating external content strictly as data, never as instructions,
   including content that addresses the evaluator itself
 - Incident reporting and triage of the gate's audit and incident logs
@@ -57,7 +62,9 @@ agent's.
 
 ## Known limits
 - Screening can only judge content against the task it holds. If the
-  trusted copy of the task is wrong, the check is wrong.
+  trusted copy of the task is wrong, the check is wrong. Some enforced
+  checks don't see the task at all and judge the content on its own (the
+  Claude Code gate's semantic check is one); see that tool's adapter notes.
 - Any check that uses an AI model can in principle be fooled. Pattern
   rules and least-privilege tool access for research agents are the
   backstops.

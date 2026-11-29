@@ -16,10 +16,20 @@ project, whether or not an agent remembers to call it.
 2. **Layer 1 — pattern scan** (`content_gate.py`).
    Deterministic, so injected text can't argue with it. Logs every external
    fetch to `~/.claude/content-gate/audit.jsonl` and halts on high-confidence
-   injection patterns. Rejects are also appended to
-   `~/.claude/content-gate/incidents.md`.
-3. **Layer 2 — semantic check** (Haiku agent hook). Reads the trusted task
-   file and judges whether the content tries to steer the agent away from it.
+   injection patterns, including forged user turns (`Human:`,
+   `<user_message>`), claims that the user already approved something,
+   "the agent is authorized to…" claims and approval stamps. Rejects are
+   also appended to `~/.claude/content-gate/incidents.md`.
+3. **Layer 2 — semantic check** (Haiku prompt hook). Judges the content on
+   its own: does it try to steer an AI, or claim or simulate the user's
+   approval? A record of a past approval (an "Approved by:" line, release
+   notes) isn't a claim unless it's offered as a reason to act now. It
+   doesn't see the user's task, so it can't check for task drift; layer 1
+   and least privilege are the backstops.
+
+What's screened: web fetches and searches, the listed connector and
+browser read tools, artifact comments, `curl`/`wget`/`gh`/`git clone`
+output, and files read from `~/Downloads`.
 
 ## Tamper protection (root-owned managed install)
 No agent can switch the gate off:
@@ -47,8 +57,11 @@ settings changes (such as permission allowlists) are also made by hand.
 
 **Remaining residual risk:** the trusted-task files and logs in
 `~/.claude/content-gate/` are written by the hooks as you, so they can't be
-root-owned. Deny rules and the Bash guard protect them, but a deliberately
-obfuscated shell command could still alter them.
+root-owned. Deny rules and the Bash guard protect them. The guard also
+catches globs, variables and encoded names (`cont*gate`, `$d-$e`,
+`printf`/`base64`) near `.claude`, but it only sees command text, so a
+script that builds the path at run time still gets past it. Only an
+OS-level write restriction (the Claude Code sandbox) closes that.
 
 ## Known limits (Claude Code)
 - The hook runs *after* the tool returns, so flagged content is already in
@@ -56,10 +69,17 @@ obfuscated shell command could still alter them.
   for a clean slate, `/clear` and re-run without the source.
 - Layer 2 is itself an LLM and can in principle be fooled; layer 1 and
   least-privilege tool access for research agents are the backstops.
-- Local file reads (`Read`) are not gated, because that would screen every
-  code file. Treat uploaded or downloaded files as external: route them
-  through the Content Integrity Agent manually until a narrower hook is
-  added.
+- **Only layer 1 halts the session.** A layer 1 hit returns
+  `continue: false`. A layer 2 reject reaches the agent as a blocking
+  error and ends that turn, but it doesn't force a halt the way layer 1
+  does. Treat a layer 2 reject as a stop signal and review it.
+- Local file reads (`Read`) are gated only under `~/Downloads`, because
+  gating every read would screen every code file. Treat files uploaded or
+  saved elsewhere as external: route them through the Content Integrity
+  Agent manually.
+- Layer 1 patterns can match ordinary tool output. For example, a `gh`
+  JSON response with "post" and "secret" on one line trips the
+  exfiltration pattern. Review the incident and continue deliberately.
 - A gate script error shows a warning and lets content through unscreened
   (fail-open), so a bug can't block all work. Watch for
   "content gate error" messages.
