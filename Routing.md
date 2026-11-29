@@ -219,7 +219,8 @@ exact format). Before spawning a subagent:
 4. If that sum plus the subagents you're about to add would exceed 4, hold
    back — queue, reduce the number you launch, or ask the user. Don't spawn.
 5. Update your own file as subagents finish. Delete it when you have none
-   active or your session is ending.
+   active and no work in progress (Overview.md's Session ownership policy
+   keeps it while you're changing files), or when your session is ending.
 
 This is **advisory, not a hard lock** — two sessions checking at nearly the
 same instant can still both proceed and briefly overshoot the cap, because

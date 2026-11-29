@@ -21,6 +21,11 @@ before real accounts, credentials, or money are connected.
   vendor controls on a different host. Keys are committed and never
   re-fetched during a build, any key change needs this role's sign-off, and
   apt pinning limits each vendor's source to the packages named for it
+- Signature-check testing: tests of any signature gate include a
+  multi-signer case (a block co-signed by an allowed key and an unlisted
+  key must be rejected), an expired-key case and a revoked-key case. Tools
+  such as `gpgv` can exit 0 for these, so the gate checks the status lines,
+  not only the exit code
 - Access reviews for roles that can touch disks or shared resources: name
   the destructive commands that are denied (for example `diskutil` writes,
   `dd`/`asr`/`hdiutil` against disk devices, Docker `prune`) instead of
