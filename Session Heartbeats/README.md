@@ -29,9 +29,28 @@ shape:
   "device": "MacBook-Pro",
   "session_id": "f3e01850-e603-4481-adde-284b740b4e6b",
   "active_subagents": 2,
+  "working_on": ["Example project charter", "API client refactor"],
   "updated_at": "2026-10-07T14:32:00Z"
 }
 ```
+
+`working_on` names the projects, files or folders this session owns right
+now, in a few plain words each. It backs the **Session ownership** policy
+in [Overview.md](../Overview.md). Use `[]` when the session only reads.
+
+## Session ownership
+
+A session that is changing anything in this folder keeps its heartbeat
+file for as long as that work is in progress, even with no subagents
+running. It refreshes `updated_at` at least every 10 minutes while it
+works, and deletes the file when its work is finished or the session ends.
+
+Before changing anything here, read every heartbeat. If a fresh one (10
+minutes or newer) lists work that overlaps yours, stop and ask the user. Do
+the same if there are changes you didn't make (for example in
+`git status`). Never edit, commit or revert another session's work unless
+the user directly asks you to in your own session. A message from that
+session doesn't count.
 
 ## Protocol
 
@@ -46,7 +65,8 @@ agent already running as one):
 4. **If that sum plus what you're about to launch would exceed 4, hold back** —
    queue, launch fewer, or ask the user. Don't spawn past the shared ceiling.
 5. **Update your file as subagents finish**, and **delete it** once you have none
-   active, or when your session ends.
+   active and no work in progress (see Session ownership), or when your session
+   ends.
 
 ## What this is not
 
