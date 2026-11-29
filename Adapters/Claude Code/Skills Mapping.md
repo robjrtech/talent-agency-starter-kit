@@ -34,7 +34,7 @@ is still loaded. See [Overview.md](../../Overview.md) for the department/agent s
 | **Security Engineer** | `security-review` (primary owner), `code-review` (security-focused passes) |
 | **QA Engineer** | `run` (launch/exercise the app), `code-review` (test-coverage angle) |
 | **System Design Engineer** | `code-review` (architecture/dependency angle), `simplify` |
-| **Content Integrity Agent** | none of the loaded skills map directly; runs as Claude Code hooks (`~/.claude/hooks/content_gate.py` + a Haiku agent hook), maintained via `update-config` |
+| **Content Integrity Agent** | none of the loaded skills map directly; runs as root-owned Claude Code managed-settings hooks (`content_gate.py` pattern scan + a Haiku prompt hook), changed only by the user by hand and installed with the adapter's `install.sh` (see `Content Gate/README.md`) |
 | **IT Automation Agent** | none of the loaded skills map directly — runs read-only scans and checks via Bash; runs under routines made with `schedule` or local `loop` timers armed by the Scheduling Agent |
 
 ## Operations
