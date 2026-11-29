@@ -2,5 +2,6 @@
   "device": "<device-slug, e.g. MacBook-Pro>",
   "session_id": "<this session's ID, in full>",
   "active_subagents": 0,
+  "working_on": ["<projects or paths this session owns right now, or empty>"],
   "updated_at": "<ISO 8601 UTC timestamp, e.g. 2026-10-07T14:32:00Z>"
 }
