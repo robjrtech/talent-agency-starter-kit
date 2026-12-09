@@ -60,7 +60,13 @@ every time.
 
 ## Quick start
 
-Requirements: one of the supported tools and Python 3.
+Requirements: one of the supported tools, Python 3, and Git 2.30 or newer
+(check with `git --version`).
+
+This repository uses SHA-256 commit IDs, a newer Git format that GitHub
+offers as a public preview. Older Git versions and some Git apps and CI
+tools can't clone it. If yours can't, download the ZIP from the green
+**Code** button instead. Everything works the same without Git.
 
 ```bash
 git clone https://github.com/robjrtech/talent-agency-starter-kit.git "Talent Agency"
@@ -111,6 +117,10 @@ To install for one tool only: `python3 "Agent Definitions/generate.py" --tool co
 
 ## Upgrading
 
+- **Cloned before 2026-12-09? Clone again.** The repository was republished
+  with SHA-256 commit IDs, and Git can't pull the new history into an older
+  clone. Copy out anything you changed, clone the repository again, and
+  copy your changes back in.
 - **Notion Agent renamed to Publishing Agent.** The publishing gate no
   longer assumes Notion. After updating, rerun
   `python3 "Agent Definitions/generate.py"`, then delete the old
